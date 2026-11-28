@@ -168,6 +168,7 @@ public class ChapterActivity extends Activity {
         buzz(r == AdhkarPager.COUNTED ? 15 : 120);
         counter.setText(counterLabel(pager.cur));
         if (r == AdhkarPager.COUNTED) return;
+        if (r == AdhkarPager.CHAPTER_DONE) Daily.log(this, "a", 1);
         locked = true;
         counter.setBackground(Ui.rounded(Ui.GOLD, 14, this));
         h.postDelayed(new Runnable() { public void run() {

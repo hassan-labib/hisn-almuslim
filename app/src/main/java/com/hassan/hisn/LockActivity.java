@@ -190,7 +190,7 @@ public class LockActivity extends Activity {
             return;
         }
         LockController.release(this, "mat");
-        Toast.makeText(this, L.s("تقبل الله 🤍"), 1).show();
+        Toast.makeText(this, L.s("تقبل الله 🤍 وتم تسجيل الصلاة في دفتر الإنجازات"), 1).show();
         finish();
     }
 

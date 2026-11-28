@@ -15,13 +15,31 @@ import android.widget.TextView;
 
 /** Shared look: colors, cards, buttons, headers. All screens are built in code (no XML layouts). */
 public class Ui {
-    public static final int GREEN = Color.parseColor("#0B6E4F");
-    public static final int GREEN_DARK = Color.parseColor("#084C37");
-    public static final int GREEN_LIGHT = Color.parseColor("#E5F2EC");
-    public static final int CREAM = Color.parseColor("#FBF7EC");
-    public static final int GOLD = Color.parseColor("#B8892B");
-    public static final int INK = Color.parseColor("#1F2A24");
-    public static final int MUTED = Color.parseColor("#6B7A72");
+    public static int GREEN = Color.parseColor("#0B6E4F");
+    public static int GREEN_DARK = Color.parseColor("#084C37");
+    public static int GREEN_LIGHT = Color.parseColor("#E5F2EC");
+    public static int CREAM = Color.parseColor("#FBF7EC");
+    public static int CARD = Color.WHITE;
+    public static int GOLD = Color.parseColor("#B8892B");
+    public static int INK = Color.parseColor("#1F2A24");
+    public static int MUTED = Color.parseColor("#6B7A72");
+    public static boolean DARK = false;
+
+    /** Picks the light or dark palette from the saved choice (light, dark, auto = follow the phone). */
+    public static void theme(Context c) {
+        String m = Store.p(c).getString("theme", "light");
+        boolean sys = (c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        DARK = "dark".equals(m) || ("auto".equals(m) && sys);
+        if (DARK) {
+            GREEN = Color.parseColor("#1F8A64"); GREEN_DARK = Color.parseColor("#0E5A41"); GREEN_LIGHT = Color.parseColor("#24352D");
+            CREAM = Color.parseColor("#101614"); CARD = Color.parseColor("#1B2420"); GOLD = Color.parseColor("#C99A3A");
+            INK = Color.parseColor("#E8EEE9"); MUTED = Color.parseColor("#9AA9A1");
+        } else {
+            GREEN = Color.parseColor("#0B6E4F"); GREEN_DARK = Color.parseColor("#084C37"); GREEN_LIGHT = Color.parseColor("#E5F2EC");
+            CREAM = Color.parseColor("#FBF7EC"); CARD = Color.WHITE; GOLD = Color.parseColor("#B8892B");
+            INK = Color.parseColor("#1F2A24"); MUTED = Color.parseColor("#6B7A72");
+        }
+    }
 
     public static int dp(Context c, int v) {
         return (int) (v * c.getResources().getDisplayMetrics().density + 0.5f);
@@ -75,7 +93,7 @@ public class Ui {
     public static LinearLayout card(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setBackground(rounded(Color.WHITE, 16, c));
+        l.setBackground(rounded(CARD, 16, c));
         l.setPadding(dp(c, 16), dp(c, 14), dp(c, 16), dp(c, 14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(0, dp(c, 7), 0, dp(c, 7));
@@ -129,10 +147,11 @@ public class Ui {
 
     /** Standard sub-screen: top bar + scroll body. Returns the body column; call a.setContentView(root) via root(). */
     public static LinearLayout screen(Activity a, String title, LinearLayout[] rootOut) {
+        theme(a);
         a.getWindow().setStatusBarColor(GREEN);
         LinearLayout root = new LinearLayout(a);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(CREAM);
+        root.setBackground(Visuals.pattern(a, 3));
         rtl(root);
         root.addView(topBar(a, title, true), new LinearLayout.LayoutParams(-1, -2));
         LinearLayout body = scrollBody(a, root);

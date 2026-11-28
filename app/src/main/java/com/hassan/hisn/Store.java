@@ -6,102 +6,183 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
+import android.os.Looper;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.util.Calendar;
 import java.util.Iterator;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Preferences, bundled data and location helpers. */
+/* loaded from: classes.dex */
 public class Store {
-    public static final double CAIRO_LAT = 30.0444, CAIRO_LNG = 31.2357;
+    public static final double CAIRO_LAT = 30.0444d;
+    public static final double CAIRO_LNG = 31.2357d;
     public static final int[] IQAMA_DEFAULT = {20, 15, 15, 10, 15};
-
-    public static String readFile(java.io.File f) throws Exception {
-        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[65536];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            return out.toString("UTF-8");
-        }
-    }
-
-    public static SharedPreferences p(Context c) { return c.getSharedPreferences("hisn", 0); }
-
-    public static String asset(Context c, String name) {
-        try (InputStream in = c.getAssets().open(name)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[65536];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            return out.toString("UTF-8");
-        } catch (Exception e) { return null; }
-    }
-
-    static JSONObject mushafCache;
     static JSONArray hisnCache;
+    static JSONObject mushafCache;
 
-    public static synchronized JSONObject mushaf(Context c) {
-        if (mushafCache == null) {
-            try { mushafCache = new JSONObject(asset(c, "mushaf.json")); } catch (Exception e) { mushafCache = new JSONObject(); }
-        }
-        return mushafCache;
-    }
-
-    public static synchronized JSONArray hisn(Context c) {
-        if (hisnCache == null) {
-            try { hisnCache = new JSONArray(asset(c, "hisn.json")); } catch (Exception e) { hisnCache = new JSONArray(); }
-        }
-        return hisnCache;
-    }
-
-    public static boolean hasSavedLocation(Context c) { return p(c).contains("lat"); }
-
-    public static double[] latLng(Context c) {
-        SharedPreferences p = p(c);
+    public static String readFile(File file) throws Exception {
+        FileInputStream fileInputStream = new FileInputStream(file);
         try {
-            LocationManager lm = (LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
-            Iterator<String> it = lm.getProviders(true).iterator();
-            Location best = null;
-            while (it.hasNext()) {
-                Location l = lm.getLastKnownLocation(it.next());
-                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
-            }
-            if (best != null) {
-                p.edit().putFloat("lat", (float) best.getLatitude()).putFloat("lng", (float) best.getLongitude()).apply();
-                return new double[]{best.getLatitude(), best.getLongitude()};
-            }
-        } catch (RuntimeException ignored) { }
-        return p.contains("lat") ? new double[]{p.getFloat("lat", 0), p.getFloat("lng", 0)} : new double[]{CAIRO_LAT, CAIRO_LNG};
-    }
-
-    /** One fresh location fix (needs location permission), then runs done on the main thread. */
-    public static void refreshLocation(final Context c, final Runnable done) {
-        try {
-            final LocationManager lm = (LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
-            String prov = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
-            lm.requestSingleUpdate(prov, new LocationListener() {
-                public void onLocationChanged(Location l) {
-                    p(c).edit().putFloat("lat", (float) l.getLatitude()).putFloat("lng", (float) l.getLongitude()).apply();
-                    Scheduler.scheduleAll(c, true);
-                    if (done != null) done.run();
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            byte[] bArr = new byte[65536];
+            while (true) {
+                int read = fileInputStream.read(bArr);
+                if (read <= 0) {
+                    String byteArrayOutputStream2 = byteArrayOutputStream.toString("UTF-8");
+                    fileInputStream.close();
+                    return byteArrayOutputStream2;
                 }
-                public void onStatusChanged(String s, int i, Bundle b) { }
-                public void onProviderEnabled(String s) { }
-                public void onProviderDisabled(String s) { }
-            }, android.os.Looper.getMainLooper());
-        } catch (Exception e) { if (done != null) done.run(); }
+                byteArrayOutputStream.write(bArr, 0, read);
+            }
+        } catch (Throwable th) {
+            try {
+                fileInputStream.close();
+            } catch (Throwable th2) {
+                th.addSuppressed(th2);
+            }
+            throw th;
+        }
     }
 
-    public static int method(Context c) { return p(c).getInt("method", 0); }
-    public static boolean hanafi(Context c) { return p(c).getBoolean("hanafi", false); }
-
-    public static long[] today(Context c) {
-        double[] ll = latLng(c);
-        return PrayerTimes.millis(ll[0], ll[1], Calendar.getInstance(), method(c), hanafi(c));
+    public static SharedPreferences p(Context context) {
+        return context.getSharedPreferences("hisn", 0);
     }
 
-    public static int iqamaMinutes(Context c, int prayer) { return p(c).getInt("iqama_" + prayer, IQAMA_DEFAULT[prayer]); }
+    public static String asset(Context context, String str) {
+        try {
+            InputStream open = context.getAssets().open(str);
+            try {
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                byte[] bArr = new byte[65536];
+                while (true) {
+                    int read = open.read(bArr);
+                    if (read <= 0) {
+                        break;
+                    }
+                    byteArrayOutputStream.write(bArr, 0, read);
+                }
+                String byteArrayOutputStream2 = byteArrayOutputStream.toString("UTF-8");
+                if (open != null) {
+                    open.close();
+                }
+                return byteArrayOutputStream2;
+            } finally {
+            }
+        } catch (Exception unused) {
+            return null;
+        }
+    }
+
+    public static synchronized JSONObject mushaf(Context context) {
+        JSONObject jSONObject;
+        synchronized (Store.class) {
+            if (mushafCache == null) {
+                try {
+                    mushafCache = new JSONObject(asset(context, "mushaf.json"));
+                } catch (Exception unused) {
+                    mushafCache = new JSONObject();
+                }
+            }
+            jSONObject = mushafCache;
+        }
+        return jSONObject;
+    }
+
+    public static synchronized JSONArray hisn(Context context) {
+        JSONArray jSONArray;
+        synchronized (Store.class) {
+            if (hisnCache == null) {
+                try {
+                    hisnCache = new JSONArray(asset(context, "hisn.json"));
+                } catch (Exception unused) {
+                    hisnCache = new JSONArray();
+                }
+            }
+            jSONArray = hisnCache;
+        }
+        return jSONArray;
+    }
+
+    public static boolean hasSavedLocation(Context context) {
+        return p(context).contains("lat");
+    }
+
+    public static double[] latLng(Context context) {
+        SharedPreferences p = p(context);
+        try {
+            LocationManager locationManager = (LocationManager) context.getSystemService("location");
+            Iterator<String> it = locationManager.getProviders(true).iterator();
+            Location location = null;
+            while (it.hasNext()) {
+                Location lastKnownLocation = locationManager.getLastKnownLocation(it.next());
+                if (lastKnownLocation != null && (location == null || lastKnownLocation.getTime() > location.getTime())) {
+                    location = lastKnownLocation;
+                }
+            }
+            if (location != null) {
+                p.edit().putFloat("lat", (float) location.getLatitude()).putFloat("lng", (float) location.getLongitude()).apply();
+                return new double[]{location.getLatitude(), location.getLongitude()};
+            }
+        } catch (RuntimeException unused) {
+        }
+        return p.contains("lat") ? new double[]{p.getFloat("lat", 0.0f), p.getFloat("lng", 0.0f)} : new double[]{30.0444d, 31.2357d};
+    }
+
+    public static void refreshLocation(final Context context, final Runnable runnable) {
+        String str = "network";
+        try {
+            LocationManager locationManager = (LocationManager) context.getSystemService("location");
+            if (!locationManager.isProviderEnabled("network")) {
+                str = "gps";
+            }
+            locationManager.requestSingleUpdate(str, new LocationListener() { // from class: com.hassan.hisn.Store.1
+                @Override // android.location.LocationListener
+                public void onProviderDisabled(String str2) {
+                }
+
+                @Override // android.location.LocationListener
+                public void onProviderEnabled(String str2) {
+                }
+
+                @Override // android.location.LocationListener
+                public void onStatusChanged(String str2, int i, Bundle bundle) {
+                }
+
+                @Override // android.location.LocationListener
+                public void onLocationChanged(Location location) {
+                    Store.p(context).edit().putFloat("lat", (float) location.getLatitude()).putFloat("lng", (float) location.getLongitude()).apply();
+                    Scheduler.scheduleAll(context, true);
+                    Runnable runnable2 = runnable;
+                    if (runnable2 != null) {
+                        runnable2.run();
+                    }
+                }
+            }, Looper.getMainLooper());
+        } catch (Exception unused) {
+            if (runnable != null) {
+                runnable.run();
+            }
+        }
+    }
+
+    public static int method(Context context) {
+        return p(context).getInt("method", 0);
+    }
+
+    public static boolean hanafi(Context context) {
+        return p(context).getBoolean("hanafi", false);
+    }
+
+    public static long[] today(Context context) {
+        double[] latLng = latLng(context);
+        return PrayerTimes.millis(latLng[0], latLng[1], Calendar.getInstance(), method(context), hanafi(context));
+    }
+
+    public static int iqamaMinutes(Context context, int i) {
+        return p(context).getInt("iqama_" + i, IQAMA_DEFAULT[i]);
+    }
 }

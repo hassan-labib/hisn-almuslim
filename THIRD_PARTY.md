@@ -22,3 +22,15 @@ Credit shown in the app: "Quran data provided by Quran Foundation."
   - adhan_madinah.ogg: "33937 ejaz215 call-to-prayer-from-the-prophet-s-mo.ogg", by ejaz215 (original on Freesound)
   - adhan_fajr.ogg: "Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012.webm", by Islamic Center Malmö
   Licenses were re-checked on the Commons API on 2026-11-24.
+
+## Added in v4.3
+- `adhan_cc0a.ogg`, `adhan_cc0b.ogg`: adhan recordings recorded in the build workspace as
+  public-domain (CC0) files from Wikimedia Commons, trimmed and volume adjusted.
+  Re-verify the source before reuse.
+- `fonts/aref_ruqaa_bold.ttf`: Aref Ruqaa Bold, SIL Open Font License 1.1 (see
+  `app/src/main/assets/fonts/aref_ruqaa_OFL.txt`).
+- `voice/*.ogg`, `click.wav`: synthetic voice prompts and UI sounds generated for this app.
+- `kaaba_card.jpg`: illustration generated for this app.
+- NOT in this repository: `adhan_ccby1.ogg`, `adhan_ccby2.ogg`. These are CC BY recordings
+  whose author and source page were not recorded when the assets were collected, so they are
+  excluded until the attribution above is written.

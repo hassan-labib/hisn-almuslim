@@ -2,17 +2,17 @@ package com.hassan.hisn;
 
 import android.content.Intent;
 import android.graphics.Color;
-import android.os.Build;
+import android.icu.util.IslamicCalendar;
+import android.net.Uri;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -20,267 +20,443 @@ import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** The five main tab screens. */
+/* loaded from: classes.dex */
 public class Tabs {
+    static final String SHARE_URL = "https://drive.google.com/file/d/1nY3d-J9K_lHeUXMjGrFntGURU6Yul-k_/view";
     static final String[] HIJRI_MONTHS = {L.s("محرم"), L.s("صفر"), L.s("ربيع الأول"), L.s("ربيع الآخر"), L.s("جمادى الأولى"), L.s("جمادى الآخرة"), L.s("رجب"), L.s("شعبان"), L.s("رمضان"), L.s("شوال"), L.s("ذو القعدة"), L.s("ذو الحجة")};
     static final String[] DAYS = {L.s("الأحد"), L.s("الاثنين"), L.s("الثلاثاء"), L.s("الأربعاء"), L.s("الخميس"), L.s("الجمعة"), L.s("السبت")};
 
     static String hijriDate() {
         try {
-            android.icu.util.IslamicCalendar ic = new android.icu.util.IslamicCalendar(); ic.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
-            ic.setTimeInMillis(System.currentTimeMillis());
-            return Ui.ar(ic.get(android.icu.util.Calendar.DAY_OF_MONTH)) + " " + HIJRI_MONTHS[ic.get(android.icu.util.Calendar.MONTH)] + " " + Ui.ar(ic.get(android.icu.util.Calendar.YEAR)) + L.s(" هـ");
-        } catch (Throwable t) { return ""; }
+            IslamicCalendar islamicCalendar = new IslamicCalendar();
+            islamicCalendar.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
+            islamicCalendar.setTimeInMillis(System.currentTimeMillis());
+            return Ui.ar(islamicCalendar.get(5)) + " " + HIJRI_MONTHS[islamicCalendar.get(2)] + " " + Ui.ar(islamicCalendar.get(1)) + L.s(" هـ");
+        } catch (Throwable unused) {
+            return "";
+        }
     }
 
     static String gregorian() {
-        Calendar c = Calendar.getInstance();
-        return DAYS[c.get(Calendar.DAY_OF_WEEK) - 1] + L.s("، ") + Ui.ar(new SimpleDateFormat("d/M/yyyy", Locale.US).format(new Date()));
+        return DAYS[Calendar.getInstance().get(7) - 1] + L.s("، ") + Ui.ar(new SimpleDateFormat("d/M/yyyy", Locale.US).format(new Date()));
     }
 
-    static String clock(long ms) { return Ui.ar(new SimpleDateFormat("hh:mm a", new Locale(L.en() ? "en" : "ar", "EG")).format(new Date(ms))); }
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static String clock(long j) {
+        return Ui.ar(new SimpleDateFormat("hh:mm a", new Locale(L.en() ? "en" : "ar", "EG")).format(new Date(j)));
+    }
 
-    /** Index of the next entry among the 6 timings (incl. sunrise), or -1 if none today. */
-    static int nextIdx(long[] t) {
-        long now = System.currentTimeMillis();
-        for (int i = 0; i < 6; i++) if (t[i] > now) return i;
+    static int nextIdx(long[] jArr) {
+        long currentTimeMillis = System.currentTimeMillis();
+        for (int i = 0; i < 6; i++) {
+            if (jArr[i] > currentTimeMillis) {
+                return i;
+            }
+        }
         return -1;
     }
 
-    static View wrapScroll(MainActivity a, LinearLayout[] colOut) {
-        LinearLayout holder = new LinearLayout(a);
-        holder.setOrientation(LinearLayout.VERTICAL);
-        colOut[0] = Ui.scrollBody(a, holder);
-        return holder;
+    static View wrapScroll(MainActivity mainActivity, LinearLayout[] linearLayoutArr) {
+        LinearLayout linearLayout = new LinearLayout(mainActivity);
+        linearLayout.setOrientation(1);
+        linearLayoutArr[0] = Ui.scrollBody(mainActivity, linearLayout);
+        return linearLayout;
     }
 
-    static LinearLayout tile(final MainActivity a, String icon, String label, final Intent open, int color) {
-        LinearLayout t = new LinearLayout(a);
-        t.setOrientation(LinearLayout.VERTICAL);
-        t.setGravity(Gravity.CENTER);
-        t.setBackground(Ui.rounded(color, 16, a));
-        t.setPadding(Ui.dp(a, 8), Ui.dp(a, 16), Ui.dp(a, 8), Ui.dp(a, 16));
-        TextView ic = Ui.text(a, icon, 30, Color.WHITE);
-        ic.setGravity(Gravity.CENTER);
-        TextView tx = Ui.bold(a, label, 15, Color.WHITE);
-        tx.setGravity(Gravity.CENTER);
-        t.addView(ic);
-        t.addView(tx);
-        t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.startActivity(open); } });
-        return t;
+    static LinearLayout tile(final MainActivity mainActivity, String str, String str2, final Intent intent, int i) {
+        LinearLayout linearLayout = new LinearLayout(mainActivity);
+        linearLayout.setOrientation(1);
+        linearLayout.setGravity(17);
+        linearLayout.setBackground(Ui.rounded(i, 16, mainActivity));
+        linearLayout.setPadding(Ui.dp(mainActivity, 8), Ui.dp(mainActivity, 16), Ui.dp(mainActivity, 8), Ui.dp(mainActivity, 16));
+        TextView text = Ui.text(mainActivity, str, 30, -1);
+        text.setGravity(17);
+        TextView bold = Ui.bold(mainActivity, str2, 15, -1);
+        bold.setGravity(17);
+        linearLayout.addView(text);
+        linearLayout.addView(bold);
+        linearLayout.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.1
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                try {
+                    mainActivity.startActivity(intent);
+                } catch (Exception unused) {
+                    boolean geo = intent.getData() != null && "geo".equals(intent.getData().getScheme());
+                    Toast.makeText(mainActivity, L.s(geo ? "لا يوجد تطبيق خرائط على هذا الهاتف" : "تعذر فتح هذه الشاشة"), 1).show();
+                }
+            }
+        });
+        return linearLayout;
     }
 
-    static View home(final MainActivity a) {
-        LinearLayout[] col = new LinearLayout[1];
-        View root = wrapScroll(a, col);
-        LinearLayout c = col[0];
-        // date + next prayer hero
-        LinearLayout hero = new LinearLayout(a);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setBackground(Ui.gradient(Ui.GREEN, Ui.GREEN_DARK, 22, a));
-        hero.setPadding(Ui.dp(a, 20), Ui.dp(a, 18), Ui.dp(a, 20), Ui.dp(a, 18));
-        TextView date = Ui.text(a, hijriDate() + "  •  " + gregorian(), 14, Color.parseColor("#CFE8DC"));
-        date.setGravity(Gravity.CENTER);
-        final TextView next = Ui.bold(a, "", 24, Color.WHITE);
-        next.setGravity(Gravity.CENTER);
-        final TextView count = Ui.bold(a, "", 34, Color.parseColor("#F4E9C8"));
-        count.setGravity(Gravity.CENTER);
-        final TextView at = Ui.text(a, "", 15, Color.parseColor("#CFE8DC"));
-        at.setGravity(Gravity.CENTER);
-        hero.addView(date);
-        Ui.space(hero, 8);
-        hero.addView(next);
-        hero.addView(count);
-        hero.addView(at);
-        c.addView(hero, new LinearLayout.LayoutParams(-1, -2));
-        hero.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.showTab(1); } });
-        a.startTicker(new Runnable() { public void run() { fillNext(a, next, count, at); } });
-
-        c.addView(Ui.section(a, L.s("اختصارات")));
-        GridLayout grid = new GridLayout(a);
-        grid.setColumnCount(2);
-        int[] ids = new int[0];
-        addTile(a, grid, "📖", L.s("المصحف"), new Intent(a, ReaderActivity.class).putExtra("page", Store.p(a).getInt("last_page", 1)), Ui.GREEN);
-        addTile(a, grid, "🌅", L.s("أذكار الصباح"), ChapterActivity.intent(a, 26), Color.parseColor("#C58A1B"));
-        addTile(a, grid, "🌙", L.s("أذكار المساء"), ChapterActivity.intent(a, 27), Color.parseColor("#2E5C8A"));
-        addTile(a, grid, "🛏", L.s("أذكار النوم"), ChapterActivity.intent(a, 28), Color.parseColor("#5A4B8A"));
-        addTile(a, grid, "📜", L.s("الأحاديث"), new Intent(a, HadithActivity.class), Color.parseColor("#7A4A1B"));
-        addTile(a, grid, "📿", L.s("السبحة"), new Intent(a, TasbihActivity.class), Color.parseColor("#0B7A75"));
-        addTile(a, grid, "🧭", L.s("القبلة"), new Intent(a, QiblaActivity.class), Color.parseColor("#8A3B3B"));
-        c.addView(grid, new LinearLayout.LayoutParams(-1, -2));
-
-        c.addView(Ui.section(a, L.s("ذكر اليوم")));
-        LinearLayout card = Ui.card(a);
-        String d = Dhikr.SHORT[(int) ((System.currentTimeMillis() / 86400000L) % Dhikr.SHORT.length)];
-        TextView t = Ui.text(a, d, 20, Ui.GREEN);
-        t.setGravity(Gravity.CENTER);
-        card.addView(t);
-        c.addView(card);
-        final int bmh = Bookmarks.main(a);
-        if (bmh > 0) {
-            Button bb = Ui.button(a, L.s("🔖 العودة إلى علامتي (صفحة ") + Ui.ar(bmh) + ")", Ui.GREEN, Color.WHITE);
-            bb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.startActivity(new Intent(a, ReaderActivity.class).putExtra("page", bmh)); } });
-            c.addView(bb);
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* JADX WARN: Multi-variable type inference failed */
+    public static View home(final MainActivity mainActivity) {
+        LinearLayout[] linearLayoutArr = new LinearLayout[1];
+        View wrapScroll = wrapScroll(mainActivity, linearLayoutArr);
+        LinearLayout linearLayout = linearLayoutArr[0];
+        LinearLayout linearLayout2 = new LinearLayout(mainActivity);
+        linearLayout2.setOrientation(1);
+        linearLayout2.setBackground(Visuals.kaabaCard(mainActivity, 22));
+        linearLayout2.setPadding(Ui.dp(mainActivity, 20), Ui.dp(mainActivity, 18), Ui.dp(mainActivity, 20), Ui.dp(mainActivity, 18));
+        TextView text = Ui.text(mainActivity, hijriDate() + "  •  " + gregorian(), 14, Color.parseColor("#CFE8DC"));
+        text.setGravity(17);
+        final TextView bold = Ui.bold(mainActivity, "", 24, -1);
+        bold.setGravity(17);
+        final TextView bold2 = Ui.bold(mainActivity, "", 34, Color.parseColor("#F4E9C8"));
+        bold2.setGravity(17);
+        final TextView text2 = Ui.text(mainActivity, "", 15, Color.parseColor("#CFE8DC"));
+        text2.setGravity(17);
+        linearLayout2.addView(text);
+        Ui.space(linearLayout2, 8);
+        linearLayout2.addView(bold);
+        linearLayout2.addView(bold2);
+        linearLayout2.addView(text2);
+        linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(-1, -2));
+        linearLayout2.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.2
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                mainActivity.showTab(1);
+            }
+        });
+        mainActivity.startTicker(new Runnable() { // from class: com.hassan.hisn.Tabs.3
+            @Override // java.lang.Runnable
+            public void run() {
+                Tabs.fillNext(mainActivity, bold, bold2, text2);
+            }
+        });
+        linearLayout.addView(Ui.section(mainActivity, L.s("اختصارات")));
+        GridLayout gridLayout = new GridLayout(mainActivity);
+        gridLayout.setColumnCount(2);
+        addTile(mainActivity, gridLayout, "📖", L.s("المصحف"), new Intent(mainActivity, (Class<?>) ReaderActivity.class).putExtra("page", Store.p(mainActivity).getInt("last_page", 1)), Ui.GREEN);
+        addTile(mainActivity, gridLayout, "🌅", L.s("أذكار الصباح"), ChapterActivity.intent(mainActivity, 26), Color.parseColor("#C58A1B"));
+        addTile(mainActivity, gridLayout, "🌙", L.s("أذكار المساء"), ChapterActivity.intent(mainActivity, 27), Color.parseColor("#2E5C8A"));
+        addTile(mainActivity, gridLayout, "🛏", L.s("أذكار النوم"), ChapterActivity.intent(mainActivity, 28), Color.parseColor("#5A4B8A"));
+        addTile(mainActivity, gridLayout, "📜", L.s("الأحاديث"), new Intent(mainActivity, (Class<?>) HadithActivity.class), Color.parseColor("#7A4A1B"));
+        addTile(mainActivity, gridLayout, "📿", L.s("السبحة"), new Intent(mainActivity, (Class<?>) TasbihActivity.class), Color.parseColor("#0B7A75"));
+        addTile(mainActivity, gridLayout, "🧭", L.s("القبلة"), new Intent(mainActivity, (Class<?>) QiblaActivity.class), Color.parseColor("#8A3B3B"));
+        double[] latLng = Store.latLng(mainActivity);
+        addTile(mainActivity, gridLayout, "🕌", L.s("المساجد القريبة"), new Intent("android.intent.action.VIEW", Uri.parse("geo:" + latLng[0] + "," + latLng[1] + "?q=" + Uri.encode("mosque"))), Color.parseColor("#3B6E5A"));
+        addTile(mainActivity, gridLayout, "📓", L.s("دفتر الإنجازات"), new Intent(mainActivity, (Class<?>) NotebookActivity.class), Color.parseColor("#6A5A2B"));
+        addTile(mainActivity, gridLayout, "🧪", L.s("اختبار الأصوات"), new Intent(mainActivity, (Class<?>) TestActivity.class), Color.parseColor("#4A5568"));
+        linearLayout.addView(gridLayout, new LinearLayout.LayoutParams(-1, -2));
+        linearLayout.addView(Ui.section(mainActivity, L.s("هدف اليوم")));
+        LinearLayout card = Ui.card(mainActivity);
+        int wirdCount = Daily.wirdCount(mainActivity);
+        int wirdTarget = Daily.wirdTarget(mainActivity);
+        card.addView(Ui.bold(mainActivity, L.s("ورد القرآن: ") + Ui.ar(wirdCount) + L.s(" من ") + Ui.ar(wirdTarget) + L.s(" صفحات"), 17, Ui.INK));
+        card.addView(Ui.text(mainActivity, L.s(wirdCount >= wirdTarget ? "ما شاء الله، أتممت الورد. وتقدر تكمل أكثر." : "الورد حدٌّ أدنى، وتقدر تقرأ أكثر منه."), 13, Ui.MUTED));
+        card.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.4
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                mainActivity.startActivity(new Intent(mainActivity, (Class<?>) ReaderActivity.class).putExtra("page", Store.p(mainActivity).getInt("last_page", 1)));
+            }
+        });
+        linearLayout.addView(card);
+        LinearLayout card2 = Ui.card(mainActivity);
+        card2.addView(Ui.bold(mainActivity, L.s("الصلاة على النبي ﷺ: ") + Ui.ar(Daily.salawatCount(mainActivity)) + L.s(" من ") + Ui.ar(Daily.salawatTarget()), 17, Ui.INK));
+        card2.addView(Ui.text(mainActivity, L.s(Daily.friday() ? "يوم الجمعة: ألف مرة على الأقل" : "خمسمئة مرة على الأقل كل يوم"), 13, Ui.MUTED));
+        card2.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.5
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                mainActivity.startActivity(new Intent(mainActivity, (Class<?>) TasbihActivity.class));
+            }
+        });
+        linearLayout.addView(card2);
+        linearLayout.addView(Ui.section(mainActivity, L.s("ذكر اليوم")));
+        LinearLayout card3 = Ui.card(mainActivity);
+        TextView text3 = Ui.text(mainActivity, Dhikr.SHORT[(int) ((System.currentTimeMillis() / 86400000) % Dhikr.SHORT.length)], 20, Ui.GREEN);
+        text3.setGravity(17);
+        card3.addView(text3);
+        linearLayout.addView(card3);
+        final int main = Bookmarks.main(mainActivity);
+        if (main > 0) {
+            Button button = Ui.button(mainActivity, L.s("🔖 العودة إلى علامتي (صفحة ") + Ui.ar(main) + ")", Ui.GREEN, -1);
+            button.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.6
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    mainActivity.startActivity(new Intent(mainActivity, (Class<?>) ReaderActivity.class).putExtra("page", main));
+                }
+            });
+            linearLayout.addView(button);
         }
-        if (Store.p(a).getInt("last_page", 0) > 0) {
-            Button cont = Ui.button(a, L.s("أكمل القراءة من صفحة ") + Ui.ar(Store.p(a).getInt("last_page", 1)), Ui.GREEN_LIGHT, Ui.GREEN);
-            cont.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.startActivity(new Intent(a, ReaderActivity.class).putExtra("page", Store.p(a).getInt("last_page", 1))); } });
-            c.addView(cont);
+        if (Store.p(mainActivity).getInt("last_page", 0) > 0) {
+            Button button2 = Ui.button(mainActivity, L.s("أكمل القراءة من صفحة ") + Ui.ar(Store.p(mainActivity).getInt("last_page", 1)), Ui.GREEN_LIGHT, Ui.GREEN);
+            button2.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.7
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    mainActivity.startActivity(new Intent(mainActivity, (Class<?>) ReaderActivity.class).putExtra("page", Store.p(mainActivity).getInt("last_page", 1)));
+                }
+            });
+            linearLayout.addView(button2);
         }
-        return root;
+        return wrapScroll;
     }
 
-    static void addTile(MainActivity a, GridLayout g, String ic, String label, Intent open, int color) {
-        LinearLayout t = tile(a, ic, label, open, color);
-        GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-        lp.width = 0;
-        lp.setMargins(Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5));
-        g.addView(t, lp);
+    static void addTile(MainActivity mainActivity, GridLayout gridLayout, String str, String str2, Intent intent, int i) {
+        View tile = tile(mainActivity, str, str2, intent, i);
+        GridLayout.LayoutParams layoutParams = new GridLayout.LayoutParams(GridLayout.spec(Integer.MIN_VALUE, 1.0f), GridLayout.spec(Integer.MIN_VALUE, 1.0f));
+        layoutParams.width = 0;
+        layoutParams.setMargins(Ui.dp(mainActivity, 5), Ui.dp(mainActivity, 5), Ui.dp(mainActivity, 5), Ui.dp(mainActivity, 5));
+        gridLayout.addView(tile, layoutParams);
     }
 
-    static void fillNext(MainActivity a, TextView next, TextView count, TextView at) {
-        long[] t = Store.today(a);
-        int i = nextIdx(t);
-        long target;
-        String name;
-        if (i < 0) {
-            Calendar tm = Calendar.getInstance();
-            tm.add(Calendar.DAY_OF_YEAR, 1);
-            double[] ll = Store.latLng(a);
-            long[] n = PrayerTimes.millis(ll[0], ll[1], tm, Store.method(a), Store.hanafi(a));
-            target = n[0];
-            name = PrayerTimes.NAMES[0];
-        } else { target = t[i]; name = PrayerTimes.NAMES[i]; }
-        long sec = Math.max(0, (target - System.currentTimeMillis()) / 1000);
-        next.setText((i == 1 ? L.s("الشروق") : L.s("الصلاة القادمة: ") + name));
-        count.setText(Ui.ar(String.format(Locale.US, "%02d:%02d:%02d", sec / 3600, (sec % 3600) / 60, sec % 60)));
-        at.setText(clock(target));
-    }
-
-    static View prayer(final MainActivity a) {
-        LinearLayout[] col = new LinearLayout[1];
-        View root = wrapScroll(a, col);
-        LinearLayout c = col[0];
-        final long[] t = Store.today(a);
-        int ni = nextIdx(t);
-        boolean saved = Store.hasSavedLocation(a);
-        TextView info = Ui.text(a, L.s("الطريقة: ") + PrayerTimes.METHOD_NAMES[Store.method(a)] + "\n" + (saved ? L.s("الموقع: حسب موقعك الحالي") : L.s("الموقع: القاهرة (فعّل إذن الموقع لتحديد موقعك)")), 14, Ui.MUTED);
-        info.setGravity(Gravity.CENTER);
-        c.addView(info);
-        for (int i = 0; i < 6; i++) {
-            LinearLayout card = Ui.card(a);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(Gravity.CENTER_VERTICAL);
-            boolean on = i == ni;
-            if (on) card.setBackground(Ui.rounded(Ui.GREEN_LIGHT, 16, a));
-            LinearLayout nameCol = new LinearLayout(a);
-            nameCol.setOrientation(LinearLayout.VERTICAL);
-            nameCol.addView(Ui.bold(a, PrayerTimes.NAMES[i], 21, on ? Ui.GREEN : Ui.INK));
-            if (i != 1 && Store.p(a).getBoolean("iqama_on", true)) nameCol.addView(Ui.text(a, L.s("الإقامة بعد ") + Ui.ar(Store.iqamaMinutes(a, i == 0 ? 0 : i - 1)) + L.s(" دقيقة"), 12, Ui.MUTED));
-            View n = nameCol;
-            TextView tm = Ui.bold(a, t[i] == 0 ? "--" : clock(t[i]), 21, on ? Ui.GREEN : Ui.INK);
-            tm.setGravity(Gravity.END);
-            card.addView(n, new LinearLayout.LayoutParams(0, -2, 1f));
-            card.addView(tm, new LinearLayout.LayoutParams(0, -2, 1f));
-            c.addView(card);
+    static void fillNext(MainActivity mainActivity, TextView textView, TextView textView2, TextView textView3) {
+        long j;
+        String str;
+        long[] jArr = Store.today(mainActivity);
+        int nextIdx = nextIdx(jArr);
+        if (nextIdx < 0) {
+            Calendar calendar = Calendar.getInstance();
+            calendar.add(6, 1);
+            double[] latLng = Store.latLng(mainActivity);
+            j = PrayerTimes.millis(latLng[0], latLng[1], calendar, Store.method(mainActivity), Store.hanafi(mainActivity))[0];
+            str = PrayerTimes.NAMES[0];
+        } else {
+            j = jArr[nextIdx];
+            str = PrayerTimes.NAMES[nextIdx];
         }
-        Button loc = Ui.button(a, L.s("تحديث موقعي"), Ui.GREEN_LIGHT, Ui.GREEN);
-        loc.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-            if (Build.VERSION.SDK_INT >= 23 && a.checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != 0) { a.askPermissions(); return; }
-            Store.refreshLocation(a, new Runnable() { public void run() { a.showTab(1); } });
-        } });
-        c.addView(loc);
-        c.addView(Ui.section(a, L.s("الأذان والإقامة")));
-        Button test = Ui.button(a, L.s("▶ تجربة صوت الأذان"), Ui.GREEN, Color.WHITE);
-        test.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { SettingsActivity.previewAdhan(a); } });
-        c.addView(test);
-        Button dua = Ui.button(a, L.s("دعاء بعد الأذان"), Ui.GREEN_LIGHT, Ui.GREEN);
-        dua.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.startActivity(ChapterActivity.intent(a, 14)); } });
-        c.addView(dua);
-        Button set = Ui.button(a, L.s("إعدادات الأذان والإقامة"), Ui.GREEN_LIGHT, Ui.GREEN);
-        set.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.startActivity(new Intent(a, SettingsActivity.class)); } });
-        c.addView(set);
-        return root;
+        long max = Math.max(0L, (j - System.currentTimeMillis()) / 1000);
+        textView.setText(nextIdx == 1 ? L.s("الشروق") : L.s("الصلاة القادمة: ") + str);
+        textView2.setText(Ui.ar(String.format(Locale.US, "%02d:%02d:%02d", Long.valueOf(max / 3600), Long.valueOf((max % 3600) / 60), Long.valueOf(max % 60))));
+        textView3.setText(clock(j));
     }
 
-    static View quran(final MainActivity a) {
-        LinearLayout holder = new LinearLayout(a);
-        holder.setOrientation(LinearLayout.VERTICAL);
-        final boolean juz = Store.p(a).getBoolean("quran_juz", false);
-        LinearLayout seg = new LinearLayout(a);
-        seg.setOrientation(LinearLayout.HORIZONTAL);
-        seg.setPadding(Ui.dp(a, 16), Ui.dp(a, 10), Ui.dp(a, 16), 0);
-        Button s1 = Ui.button(a, L.s("السور"), juz ? Ui.GREEN_LIGHT : Ui.GREEN, juz ? Ui.GREEN : Color.WHITE);
-        Button s2 = Ui.button(a, L.s("الأجزاء"), juz ? Ui.GREEN : Ui.GREEN_LIGHT, juz ? Color.WHITE : Ui.GREEN);
-        s1.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Store.p(a).edit().putBoolean("quran_juz", false).apply(); a.showTab(2); } });
-        s2.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Store.p(a).edit().putBoolean("quran_juz", true).apply(); a.showTab(2); } });
-        seg.addView(s1, new LinearLayout.LayoutParams(0, -2, 1f));
-        seg.addView(s2, new LinearLayout.LayoutParams(0, -2, 1f));
-        holder.addView(seg);
-        LinearLayout c = Ui.scrollBody(a, holder);
-        final int bm = Bookmarks.main(a);
-        if (bm > 0) {
-            Button bb = Ui.button(a, L.s("🔖 العودة إلى علامتي: ") + Bookmarks.label(a, bm), Ui.GREEN, Color.WHITE);
-            bb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.startActivity(new Intent(a, ReaderActivity.class).putExtra("page", bm)); } });
-            c.addView(bb);
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* JADX WARN: Multi-variable type inference failed */
+    /* JADX WARN: Type inference failed for: r1v0 */
+    /* JADX WARN: Type inference failed for: r1v1, types: [boolean, int] */
+    /* JADX WARN: Type inference failed for: r1v24 */
+    public static View prayer(final MainActivity mainActivity) {
+        LinearLayout linearLayout;
+        int r1 = 1;
+        LinearLayout[] linearLayoutArr = new LinearLayout[1];
+        View wrapScroll = wrapScroll(mainActivity, linearLayoutArr);
+        LinearLayout linearLayout2 = linearLayoutArr[0];
+        long[] jArr = Store.today(mainActivity);
+        int nextIdx = nextIdx(jArr);
+        TextView text = Ui.text(mainActivity, L.s("الطريقة: ") + PrayerTimes.METHOD_NAMES[Store.method(mainActivity)] + "\n" + L.s(Store.hasSavedLocation(mainActivity) ? "الموقع: حسب موقعك الحالي" : "الموقع: القاهرة (فعّل إذن الموقع لتحديد موقعك)"), 14, Ui.MUTED);
+        text.setGravity(17);
+        linearLayout2.addView(text);
+        int i = 0;
+        LinearLayout linearLayout3 = linearLayout2;
+        while (i < 6) {
+            LinearLayout card = Ui.card(mainActivity);
+            card.setOrientation(0);
+            card.setGravity(16);
+            boolean z = i == nextIdx;
+            if (z) {
+                card.setBackground(Ui.rounded(Ui.GREEN_LIGHT, 16, mainActivity));
+            }
+            LinearLayout linearLayout4 = new LinearLayout(mainActivity);
+            linearLayout4.setOrientation(r1);
+            linearLayout4.addView(Ui.bold(mainActivity, PrayerTimes.NAMES[i], 21, z ? Ui.GREEN : Ui.INK));
+            if (i == r1 || !Store.p(mainActivity).getBoolean("iqama_on", true)) {
+                linearLayout = linearLayout3;
+            } else {
+                linearLayout = linearLayout3;
+                linearLayout4.addView(Ui.text(mainActivity, L.s("الإقامة بعد ") + Ui.ar(Store.iqamaMinutes(mainActivity, i == 0 ? 0 : i - 1)) + L.s(" دقيقة"), 12, Ui.MUTED));
+            }
+            long j = jArr[i];
+            TextView bold = Ui.bold(mainActivity, j == 0 ? "--" : clock(j), 21, z ? Ui.GREEN : Ui.INK);
+            bold.setGravity(8388613);
+            card.addView(linearLayout4, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            card.addView(bold, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            r1 = 1;
+            if (i != 1) {
+                final int i2 = i == 0 ? 0 : i - 1;
+                card.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.8
+                    @Override // android.view.View.OnClickListener
+                    public void onClick(View view) {
+                        mainActivity.startActivity(new Intent(mainActivity, (Class<?>) PrayerSettingsActivity.class).putExtra("i", i2));
+                    }
+                });
+            }
+            LinearLayout linearLayout5 = linearLayout;
+            linearLayout5.addView(card);
+            i++;
+            linearLayout3 = linearLayout5;
         }
-        int last = Store.p(a).getInt("last_page", 0);
-        if (last > 0) {
-            Button cont = Ui.button(a, L.s("أكمل القراءة: صفحة ") + Ui.ar(last), Ui.GOLD, Color.WHITE);
-            cont.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.startActivity(new Intent(a, ReaderActivity.class).putExtra("page", Store.p(a).getInt("last_page", 1))); } });
-            c.addView(cont);
+        linearLayout3.addView(Ui.text(mainActivity, L.s("اضغط على أي صلاة لضبط إعداداتها."), 12, Ui.MUTED));
+        Button button = Ui.button(mainActivity, L.s("تحديث موقعي"), Ui.GREEN_LIGHT, Ui.GREEN);
+        button.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.9
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                if (mainActivity.checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != 0) {
+                    mainActivity.askPermissions();
+                } else {
+                    Store.refreshLocation(mainActivity, new Runnable() { // from class: com.hassan.hisn.Tabs.9.1
+                        @Override // java.lang.Runnable
+                        public void run() {
+                            mainActivity.showTab(1);
+                        }
+                    });
+                }
+            }
+        });
+        linearLayout3.addView(button);
+        linearLayout3.addView(Ui.section(mainActivity, L.s("الأذان والإقامة")));
+        Button button2 = Ui.button(mainActivity, L.s("▶ تجربة صوت الأذان"), Ui.GREEN, -1);
+        button2.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.10
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsActivity.previewAdhan(mainActivity);
+            }
+        });
+        linearLayout3.addView(button2);
+        Button button3 = Ui.button(mainActivity, L.s("دعاء بعد الأذان"), Ui.GREEN_LIGHT, Ui.GREEN);
+        button3.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.11
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                MainActivity mainActivity2 = mainActivity;
+                mainActivity2.startActivity(ChapterActivity.intent(mainActivity2, 14));
+            }
+        });
+        linearLayout3.addView(button3);
+        Button button4 = Ui.button(mainActivity, L.s("إعدادات الأذان والإقامة"), Ui.GREEN_LIGHT, Ui.GREEN);
+        button4.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.12
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                mainActivity.startActivity(new Intent(mainActivity, (Class<?>) SettingsActivity.class));
+            }
+        });
+        linearLayout3.addView(button4);
+        return wrapScroll;
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static View quran(final MainActivity mainActivity) {
+        LinearLayout linearLayout = new LinearLayout(mainActivity);
+        linearLayout.setOrientation(1);
+        int i = 0;
+        boolean z = Store.p(mainActivity).getBoolean("quran_juz", false);
+        LinearLayout linearLayout2 = new LinearLayout(mainActivity);
+        linearLayout2.setOrientation(0);
+        linearLayout2.setPadding(Ui.dp(mainActivity, 16), Ui.dp(mainActivity, 10), Ui.dp(mainActivity, 16), 0);
+        Button button = Ui.button(mainActivity, L.s("السور"), z ? Ui.GREEN_LIGHT : Ui.GREEN, z ? Ui.GREEN : -1);
+        Button button2 = Ui.button(mainActivity, L.s("الأجزاء"), z ? Ui.GREEN : Ui.GREEN_LIGHT, z ? -1 : Ui.GREEN);
+        button.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.13
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                Store.p(mainActivity).edit().putBoolean("quran_juz", false).apply();
+                mainActivity.showTab(2);
+            }
+        });
+        button2.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.14
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                Store.p(mainActivity).edit().putBoolean("quran_juz", true).apply();
+                mainActivity.showTab(2);
+            }
+        });
+        linearLayout2.addView(button, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayout2.addView(button2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayout.addView(linearLayout2);
+        LinearLayout scrollBody = Ui.scrollBody(mainActivity, linearLayout);
+        final int main = Bookmarks.main(mainActivity);
+        if (main > 0) {
+            Button button3 = Ui.button(mainActivity, L.s("🔖 العودة إلى علامتي: ") + Bookmarks.label(mainActivity, main), Ui.GREEN, -1);
+            button3.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.15
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    mainActivity.startActivity(new Intent(mainActivity, (Class<?>) ReaderActivity.class).putExtra("page", main));
+                }
+            });
+            scrollBody.addView(button3);
+        }
+        int i2 = Store.p(mainActivity).getInt("last_page", 0);
+        if (i2 > 0) {
+            Button button4 = Ui.button(mainActivity, L.s("أكمل القراءة: صفحة ") + Ui.ar(i2), Ui.GOLD, -1);
+            button4.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.16
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    mainActivity.startActivity(new Intent(mainActivity, (Class<?>) ReaderActivity.class).putExtra("page", Store.p(mainActivity).getInt("last_page", 1)));
+                }
+            });
+            scrollBody.addView(button4);
         }
         try {
-            JSONObject m = Store.mushaf(a);
-            if (!juz) {
-                JSONArray s = m.getJSONArray("surahs");
-                for (int i = 0; i < s.length(); i++) {
-                    JSONObject o = s.getJSONObject(i);
-                    c.addView(row(a, Ui.ar(i + 1) + ".  " + o.getString("n"), (o.getInt("m") == 1 ? L.s("مكية") : L.s("مدنية")) + " • " + Ui.ar(o.getInt("v")) + L.s(" آية"), L.s("ص ") + Ui.ar(o.getInt("p")), o.getInt("p")));
+            JSONObject mushaf = Store.mushaf(mainActivity);
+            if (!z) {
+                JSONArray jSONArray = mushaf.getJSONArray("surahs");
+                while (i < jSONArray.length()) {
+                    JSONObject jSONObject = jSONArray.getJSONObject(i);
+                    i++;
+                    scrollBody.addView(row(mainActivity, Ui.ar(i) + ".  " + jSONObject.getString("n"), L.s(jSONObject.getInt("m") == 1 ? "مكية" : "مدنية") + " • " + Ui.ar(jSONObject.getInt("v")) + L.s(" آية"), L.s("ص ") + Ui.ar(jSONObject.getInt("p")), jSONObject.getInt("p")));
                 }
             } else {
-                JSONArray j = m.getJSONArray("juz");
-                for (int i = 0; i < j.length(); i++) c.addView(row(a, L.s("الجزء ") + Ui.ar(i + 1), "", L.s("ص ") + Ui.ar(j.getInt(i)), j.getInt(i)));
+                JSONArray jSONArray2 = mushaf.getJSONArray("juz");
+                while (i < jSONArray2.length()) {
+                    int i3 = i + 1;
+                    scrollBody.addView(row(mainActivity, L.s("الجزء ") + Ui.ar(i3), "", L.s("ص ") + Ui.ar(jSONArray2.getInt(i)), jSONArray2.getInt(i)));
+                    i = i3;
+                }
             }
-        } catch (Exception e) { c.addView(Ui.text(a, L.s("تعذر تحميل بيانات المصحف"), 16, Ui.INK)); }
-        return holder;
+        } catch (Exception unused) {
+            scrollBody.addView(Ui.text(mainActivity, L.s("تعذر تحميل بيانات المصحف"), 16, Ui.INK));
+        }
+        return linearLayout;
     }
 
-    static View row(final MainActivity a, String title, String sub, String right, final int page) {
-        LinearLayout card = Ui.card(a);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout left = new LinearLayout(a);
-        left.setOrientation(LinearLayout.VERTICAL);
-        left.addView(Ui.bold(a, title, 18, Ui.INK));
-        if (sub.length() > 0) left.addView(Ui.text(a, sub, 13, Ui.MUTED));
-        card.addView(left, new LinearLayout.LayoutParams(0, -2, 1f));
-        card.addView(Ui.text(a, right, 15, Ui.GREEN));
-        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.startActivity(new Intent(a, ReaderActivity.class).putExtra("page", page)); } });
+    static View row(final MainActivity mainActivity, String str, String str2, String str3, final int i) {
+        LinearLayout card = Ui.card(mainActivity);
+        card.setOrientation(0);
+        card.setGravity(16);
+        LinearLayout linearLayout = new LinearLayout(mainActivity);
+        linearLayout.setOrientation(1);
+        linearLayout.addView(Ui.bold(mainActivity, str, 18, Ui.INK));
+        if (str2.length() > 0) {
+            linearLayout.addView(Ui.text(mainActivity, str2, 13, Ui.MUTED));
+        }
+        card.addView(linearLayout, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        card.addView(Ui.text(mainActivity, str3, 15, Ui.GREEN));
+        card.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.17
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                mainActivity.startActivity(new Intent(mainActivity, (Class<?>) ReaderActivity.class).putExtra("page", i));
+            }
+        });
         return card;
     }
 
-    static View hisn(final MainActivity a) {
-        final LinearLayout holder = new LinearLayout(a);
-        holder.setOrientation(LinearLayout.VERTICAL);
-        final EditText search = new EditText(a);
-        search.setHint(L.s("ابحث في حصن المسلم..."));
-        search.setSingleLine(true);
-        search.setTextSize(17);
-        search.setBackground(Ui.rounded(Color.WHITE, 14, a));
-        search.setPadding(Ui.dp(a, 16), Ui.dp(a, 12), Ui.dp(a, 16), Ui.dp(a, 12));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.setMargins(Ui.dp(a, 16), Ui.dp(a, 12), Ui.dp(a, 16), 0);
-        holder.addView(search, lp);
-        final LinearLayout list = Ui.scrollBody(a, holder);
-        final Runnable fill = new Runnable() { public void run() { fillHisn(a, list, Ui.plain(search.getText().toString().trim())); } };
-        search.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int x, int y, int z) { }
-            public void onTextChanged(CharSequence s, int x, int y, int z) { }
-            public void afterTextChanged(Editable e) { fill.run(); }
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static View hisn(final MainActivity mainActivity) {
+        LinearLayout linearLayout = new LinearLayout(mainActivity);
+        linearLayout.setOrientation(1);
+        final EditText editText = new EditText(mainActivity);
+        editText.setHint(L.s("ابحث في حصن المسلم..."));
+        editText.setSingleLine(true);
+        editText.setTextSize(17.0f);
+        editText.setTextColor(Ui.INK);
+        editText.setHintTextColor(Ui.MUTED);
+        editText.setBackground(Ui.rounded(Ui.CARD, 14, mainActivity));
+        editText.setPadding(Ui.dp(mainActivity, 16), Ui.dp(mainActivity, 12), Ui.dp(mainActivity, 16), Ui.dp(mainActivity, 12));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.setMargins(Ui.dp(mainActivity, 16), Ui.dp(mainActivity, 12), Ui.dp(mainActivity, 16), 0);
+        linearLayout.addView(editText, layoutParams);
+        final LinearLayout scrollBody = Ui.scrollBody(mainActivity, linearLayout);
+        final Runnable runnable = new Runnable() { // from class: com.hassan.hisn.Tabs.18
+            @Override // java.lang.Runnable
+            public void run() {
+                Tabs.fillHisn(mainActivity, scrollBody, Ui.plain(editText.getText().toString().trim()));
+            }
+        };
+        editText.addTextChangedListener(new TextWatcher() { // from class: com.hassan.hisn.Tabs.19
+            @Override // android.text.TextWatcher
+            public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void onTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void afterTextChanged(Editable editable) {
+                runnable.run();
+            }
         });
-        fill.run();
-        return holder;
+        runnable.run();
+        return linearLayout;
     }
 
     static void fillHisn(MainActivity a, LinearLayout list, String q) {
@@ -297,7 +473,8 @@ public class Tabs {
             try {
                 if (q.length() > 0) {
                     JSONObject o = h.getJSONObject(i);
-                    boolean hit = Ui.plain(o.getString("t")).contains(q) || (L.en() && L.title(i, "").toLowerCase().contains(q.toLowerCase()));
+                    boolean hit = Ui.plain(o.getString("t")).contains(q);
+                    if (!hit && L.en()) hit = L.title(i, "").toLowerCase().contains(q.toLowerCase());
                     if (!hit) {
                         JSONArray ad = o.getJSONArray("a");
                         for (int k = 0; k < ad.length() && !hit; k++) hit = Ui.plain(ad.getJSONObject(k).getString("x")).contains(q);
@@ -311,62 +488,89 @@ public class Tabs {
         if (q.length() > 0 && shown == 0) list.addView(Ui.text(a, L.s("لا توجد نتائج"), 17, Ui.MUTED));
     }
 
-    static View hisnRow(final MainActivity a, JSONArray h, final int i, boolean accent) {
-        LinearLayout card = Ui.card(a);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        String title = "";
-        int n = 0;
-        try { JSONObject o = h.getJSONObject(i); title = L.title(i, o.getString("t")); n = o.getJSONArray("a").length(); } catch (Exception ignored) { }
-        if (accent) card.setBackground(Ui.rounded(Ui.GREEN_LIGHT, 16, a));
-        card.addView(Ui.bold(a, title, 17, Ui.INK), new LinearLayout.LayoutParams(0, -2, 1f));
-        card.addView(Ui.text(a, Ui.ar(n), 14, Ui.GREEN));
-        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.startActivity(ChapterActivity.intent(a, i)); } });
+    static View hisnRow(final MainActivity mainActivity, JSONArray jSONArray, final int i, boolean z) {
+        int i2;
+        LinearLayout card = Ui.card(mainActivity);
+        card.setOrientation(0);
+        card.setGravity(16);
+        String str = "";
+        try {
+            JSONObject jSONObject = jSONArray.getJSONObject(i);
+            str = L.title(i, jSONObject.getString("t"));
+            i2 = jSONObject.getJSONArray("a").length();
+        } catch (Exception unused) {
+            i2 = 0;
+        }
+        if (z) {
+            card.setBackground(Ui.rounded(Ui.GREEN_LIGHT, 16, mainActivity));
+        }
+        card.addView(Ui.bold(mainActivity, str, 17, Ui.INK), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        card.addView(Ui.text(mainActivity, Ui.ar(i2), 14, Ui.GREEN));
+        card.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.20
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                MainActivity mainActivity2 = mainActivity;
+                mainActivity2.startActivity(ChapterActivity.intent(mainActivity2, i));
+            }
+        });
         return card;
     }
 
-    static View more(final MainActivity a) {
-        LinearLayout[] col = new LinearLayout[1];
-        View root = wrapScroll(a, col);
-        LinearLayout c = col[0];
-        c.addView(menu(a, "📜", L.s("الأحاديث (الكتب الستة وغيرها)"), new Intent(a, HadithActivity.class)));
-        c.addView(menu(a, "📚", L.s("تحميل التفاسير للاستخدام بدون إنترنت"), new Intent(a, TafsirActivity.class).putExtra("manage", true)));
-        c.addView(menu(a, "📿", L.s("السبحة"), new Intent(a, TasbihActivity.class)));
-        c.addView(menu(a, "🧭", L.s("اتجاه القبلة"), new Intent(a, QiblaActivity.class)));
-        c.addView(menu(a, "🔒", L.s("قفل الصلاة"), new Intent(a, SettingsActivity.class).putExtra("scroll", "lock")));
-        c.addView(menu(a, "⚙", L.s("الإعدادات (الأذان، الإقامة، الإشعارات)"), new Intent(a, SettingsActivity.class)));
-        c.addView(menu(a, "📤", L.s("مشاركة التطبيق"), shareIntent()));
-        c.addView(menu(a, "ℹ", L.s("عن التطبيق والمصادر"), new Intent(a, AboutActivity.class)));
-        c.addView(menu(a, "🛡", L.s("سياسة الخصوصية"), new Intent(a, AboutActivity.class).putExtra("privacy", true)));
-        TextView v = Ui.text(a, L.s("حصن المسلم • الإصدار ٣.٥\nمجاني بالكامل، بنية صدقة جارية"), 13, Ui.MUTED);
-        v.setGravity(Gravity.CENTER);
-        v.setPadding(0, Ui.dp(a, 24), 0, 0);
-        c.addView(v);
-        return root;
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static View more(MainActivity mainActivity) {
+        LinearLayout[] linearLayoutArr = new LinearLayout[1];
+        View wrapScroll = wrapScroll(mainActivity, linearLayoutArr);
+        LinearLayout linearLayout = linearLayoutArr[0];
+        linearLayout.addView(menu(mainActivity, "📜", L.s("الأحاديث (الكتب الستة وغيرها)"), new Intent(mainActivity, (Class<?>) HadithActivity.class)));
+        linearLayout.addView(menu(mainActivity, "📚", L.s("تحميل التفاسير للاستخدام بدون إنترنت"), new Intent(mainActivity, (Class<?>) TafsirActivity.class).putExtra("manage", true)));
+        linearLayout.addView(menu(mainActivity, "📿", L.s("السبحة"), new Intent(mainActivity, (Class<?>) TasbihActivity.class)));
+        linearLayout.addView(menu(mainActivity, "📓", L.s("دفتر الإنجازات"), new Intent(mainActivity, (Class<?>) NotebookActivity.class)));
+        linearLayout.addView(menu(mainActivity, "🧪", L.s("اختبار الأصوات والتنبيهات"), new Intent(mainActivity, (Class<?>) TestActivity.class)));
+        linearLayout.addView(menu(mainActivity, "🧭", L.s("اتجاه القبلة"), new Intent(mainActivity, (Class<?>) QiblaActivity.class)));
+        linearLayout.addView(menu(mainActivity, "🔒", L.s("قفل الصلاة"), new Intent(mainActivity, (Class<?>) SettingsActivity.class).putExtra("scroll", "lock")));
+        linearLayout.addView(menu(mainActivity, "⚙", L.s("الإعدادات (الأذان، الإقامة، الإشعارات)"), new Intent(mainActivity, (Class<?>) SettingsActivity.class)));
+        linearLayout.addView(menu(mainActivity, "📤", L.s("مشاركة التطبيق"), shareIntent()));
+        linearLayout.addView(menu(mainActivity, "ℹ", L.s("عن التطبيق والمصادر"), new Intent(mainActivity, (Class<?>) AboutActivity.class)));
+        linearLayout.addView(menu(mainActivity, "🛡", L.s("سياسة الخصوصية"), new Intent(mainActivity, (Class<?>) AboutActivity.class).putExtra("privacy", true)));
+        TextView text = Ui.text(mainActivity, L.s("حصن المسلم • الإصدار ٤.٣\nمجاني بالكامل، بنية صدقة جارية"), 13, Ui.MUTED);
+        text.setGravity(17);
+        text.setPadding(0, Ui.dp(mainActivity, 24), 0, 0);
+        linearLayout.addView(text);
+        return wrapScroll;
     }
-
-    /** Link used in the share message. Left empty until the Play Store listing exists. */
-    static final String SHARE_URL = "";
 
     static Intent shareIntent() {
-        String msg = L.en()
-                ? "I recommend Hisn al-Muslim: a completely free Islamic app with the Madinah Mushaf, tafsir, hadith, adhan and iqama, daily adhkar and a prayer lock. It has no ads and no accounts, made as sadaqah jariyah."
-                : "أنصحكم بتطبيق حصن المسلم: تطبيق إسلامي مجاني بالكامل فيه المصحف (مصحف المدينة) والتفسير والأحاديث والأذان والإقامة وأذكار اليوم وقفل الصلاة، بدون إعلانات ولا حسابات، صدقة جارية.";
-        if (SHARE_URL.length() > 0) msg += "\n\n" + (L.en() ? "Download: " : "رابط التحميل: ") + SHARE_URL;
-        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, msg);
-        return Intent.createChooser(i, L.s("مشاركة حصن المسلم"));
+        String str;
+        if (L.en()) {
+            str = "I recommend Hisn al-Muslim: a completely free Islamic app with the Madinah Mushaf, tafsir, hadith, adhan and iqama, daily adhkar and a prayer lock. It has no ads and no accounts, made as sadaqah jariyah.";
+        } else {
+            str = "أنصحكم بتطبيق حصن المسلم: تطبيق إسلامي مجاني بالكامل فيه المصحف (مصحف المدينة) والتفسير والأحاديث والأذان والإقامة وأذكار اليوم وقفل الصلاة، بدون إعلانات ولا حسابات، صدقة جارية.";
+        }
+        Intent send = new Intent("android.intent.action.SEND");
+        send.setType("application/vnd.android.package-archive");
+        send.putExtra("android.intent.extra.STREAM", ApkProvider.URI);
+        send.putExtra("android.intent.extra.TEXT", str);
+        send.putExtra("android.intent.extra.SUBJECT", L.s("حصن المسلم"));
+        send.setClipData(android.content.ClipData.newRawUri("", ApkProvider.URI));
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return Intent.createChooser(send, L.s("مشاركة حصن المسلم"));
     }
 
-    static View menu(final MainActivity a, String icon, String label, final Intent open) {
-        LinearLayout card = Ui.card(a);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        TextView ic = Ui.text(a, icon, 24, Ui.GREEN);
-        ic.setPadding(0, 0, Ui.dp(a, 14), 0);
-        card.addView(ic);
-        card.addView(Ui.bold(a, label, 17, Ui.INK), new LinearLayout.LayoutParams(0, -2, 1f));
-        card.addView(Ui.text(a, L.en() ? "›" : "‹", 24, Ui.MUTED));
-        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { a.startActivity(open); } });
+    static View menu(final MainActivity mainActivity, String str, String str2, final Intent intent) {
+        LinearLayout card = Ui.card(mainActivity);
+        card.setOrientation(0);
+        card.setGravity(16);
+        TextView text = Ui.text(mainActivity, str, 24, Ui.GREEN);
+        text.setPadding(0, 0, Ui.dp(mainActivity, 14), 0);
+        card.addView(text);
+        card.addView(Ui.bold(mainActivity, str2, 17, Ui.INK), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        card.addView(Ui.text(mainActivity, L.en() ? "›" : "‹", 24, Ui.MUTED));
+        card.setOnClickListener(new View.OnClickListener() { // from class: com.hassan.hisn.Tabs.21
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                mainActivity.startActivity(intent);
+            }
+        });
         return card;
     }
 }

@@ -23,7 +23,7 @@ public class AboutActivity extends Activity {
             + "الإشعارات والمنبهات: لتنبيهك بمواعيد الصلاة والأذكار وتشغيل الأذان.\n\n"
             + "للتواصل بخصوص هذه السياسة: hassanlabib2155@gmail.com";
     static final String CREDITS =
-            "المصادر والشكر\n\nبيانات القرآن مقدمة من مؤسسة القرآن (Quran Foundation).\n\n"
+            "المصادر والشكر\n\n"
             + "• نص القرآن وصفحات المصحف: مصحف المدينة النبوية (طبعة ١٤٠٥هـ) برواية حفص عن عاصم، بخطوط ومواضع الكلمات من مجمع الملك فهد لطباعة المصحف الشريف، عبر واجهة Quran.com (Quran Foundation) المفتوحة. الخطوط تُستخدم دون تعديل.\n\n"
             + "• التفاسير: التفسير الميسر (مجمع الملك فهد)، تفسير السعدي، تفسير ابن كثير، عبر واجهة Quran.com لمؤسسة Quran Foundation.\n\n"
             + "• الأحاديث: نصوص الكتب الستة وموطأ مالك والأربعين من مجموعة hadith-api المفتوحة (github.com/fawazahmed0/hadith-api)، ودرجات الأحاديث كما وردت فيها عن الألباني والزبير علي زئي والأرناؤوط وغيرهم. لا يوجد شرح للأحاديث في هذا المصدر.\n\n"
@@ -33,7 +33,16 @@ public class AboutActivity extends Activity {
             + "  - أذان المسجد الحرام، المغرب، تسجيل 3omar Faruq (CC BY 3.0).\n"
             + "  - أذان المسجد النبوي، المدينة المنورة، تسجيل ejaz215 (CC BY 3.0).\n"
             + "  - أذان الفجر، مركز مالمو الإسلامي (Islamic Center Malmö) (CC BY 3.0).\n"
-            + "  تم قص التسجيلات وضبط مستوى الصوت. رابط الرخصة: creativecommons.org/licenses/by/3.0\n\n"
+            + "  تم قص التسجيلات وضبط مستوى الصوت. رابط الرخصة: creativecommons.org/licenses/by/3.0\n"
+            + "• أصوات أذان إضافية (Wikimedia Commons):\n"
+            + "  - Adhan.ogg، تسجيل Aishatu98 (CC0).\n"
+            + "  - Beautiful adhan.ogg، تسجيل Adam-synagda (CC0).\n"
+            + "  - Azan.ogg، تسجيل Andrewler (CC BY-SA 4.0، creativecommons.org/licenses/by-sa/4.0). تم قص الصوت وضبط مستواه.\n"
+            + "  - The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3، تسجيل Atcovi (CC BY-SA 4.0). تم تحويل الصوت وضبط مستواه.\n"
+            + "• صورة الكعبة على بطاقة الصلاة القادمة: Kaaba at night in 2024.jpg من Wikimedia Commons (CC0)، تم قصها وتصغيرها.\n"
+            + "• أصوات التنبيهات المنطوقة والدعاء بعد الأذان: تسجيلات اصطناعية (صوت آلي) أُعدّت لهذا التطبيق. مقطع قيام الليل من سورة الإسراء بصوت ياسر الدوسري من موقع MP3Quran.\n"
+            + "• خط الرقعة في شاشة الافتتاح: Aref Ruqaa (رخصة SIL OFL 1.1، مشروع Aref Ruqaa، github.com/alif-type/aref-ruqaa).\n"
+            + "• خلفيات الصفحات: زخارف هندسية مرسومة برمجيًا داخل التطبيق، ليست من صور خارجية.\n\n"
             + "• التعرف على سجادة الصلاة: نموذج MobileNetV2 من TensorFlow Lite (رخصة Apache 2.0).\n\n"
             + "• حساب المواقيت: خوارزمية فلكية مفتوحة داخل التطبيق، وتمت مقارنتها بنتائج Aladhan API.\n\n"
             + "راجع المختصين في الأذكار قبل الاعتماد الكامل، وتقبل الله منا ومنكم. نسألكم الدعاء.";
@@ -50,7 +59,7 @@ public class AboutActivity extends Activity {
             + "Notifications and alarms: to alert you of prayer times and adhkar and to play the adhan.\n\n"
             + "To contact us about this policy: hassanlabib2155@gmail.com";
     static final String CREDITS_EN =
-            "Sources and thanks\n\nQuran data provided by Quran Foundation.\n\n"
+            "Sources and thanks\n\n"
             + "• Quran text and Mushaf pages: the Madinah Mushaf (1405 AH edition) in the narration of Hafs from Asim, with fonts and word positions from the King Fahd Complex for the Printing of the Holy Quran, through the open Quran.com API (Quran Foundation). The fonts are used unmodified.\n\n"
             + "• Tafsirs: At-Tafsir al-Muyassar (King Fahd Complex), Tafsir as-Sa'di and Tafsir Ibn Kathir, through the Quran.com API of the Quran Foundation.\n\n"
             + "• Hadith: the texts of the six books, Muwatta Malik and the Forty collections from the open hadith-api collection (github.com/fawazahmed0/hadith-api), with the hadith grades as given there by al-Albani, Zubair Ali Zai, al-Arna'ut and others. This source has no commentary on the hadith.\n\n"
@@ -60,7 +69,16 @@ public class AboutActivity extends Activity {
             + "  - Adhan of the Sacred Mosque, Maghrib, recorded by 3omar Faruq (CC BY 3.0).\n"
             + "  - Adhan of the Prophet's Mosque, Madinah, recorded by ejaz215 (CC BY 3.0).\n"
             + "  - Fajr adhan, Islamic Center Malmo (CC BY 3.0).\n"
-            + "  The recordings were trimmed and volume-adjusted. License: creativecommons.org/licenses/by/3.0\n\n"
+            + "  The recordings were trimmed and volume-adjusted. License: creativecommons.org/licenses/by/3.0\n"
+            + "• More adhan voices (Wikimedia Commons):\n"
+            + "  - Adhan.ogg, recorded by Aishatu98 (CC0).\n"
+            + "  - Beautiful adhan.ogg, recorded by Adam-synagda (CC0).\n"
+            + "  - Azan.ogg, recorded by Andrewler (CC BY-SA 4.0, creativecommons.org/licenses/by-sa/4.0). Trimmed and level-adjusted.\n"
+            + "  - The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3, recorded by Atcovi (CC BY-SA 4.0). Converted and level-adjusted.\n"
+            + "• Kaaba photo on the next-prayer card: Kaaba at night in 2024.jpg from Wikimedia Commons (CC0), cropped and resized.\n"
+            + "• Spoken reminders and the dua after the adhan: synthetic (computer-generated) voice recordings made for this app. The qiyam clip is Surat Al-Isra by Yasser Al-Dosari from MP3Quran.\n"
+            + "• Opening-screen Ruqaa calligraphy: Aref Ruqaa (SIL OFL 1.1, Aref Ruqaa Project, github.com/alif-type/aref-ruqaa).\n"
+            + "• Page backgrounds: geometric patterns drawn in code inside the app, not external images.\n\n"
             + "• Prayer mat recognition: the MobileNetV2 model from TensorFlow Lite (Apache 2.0 license).\n\n"
             + "• Prayer times: an open astronomical algorithm inside the app, compared with the results of the Aladhan API.\n\n"
             + "Please consult people of knowledge before relying fully on the adhkar. May Allah accept from us and from you. We ask for your dua.";
@@ -87,6 +105,17 @@ public class AboutActivity extends Activity {
         card.addView(t);
         body.addView(card);
         if (!priv) {
+            LinearLayout lic = Ui.card(this);
+            lic.addView(Ui.bold(this, L.s("ترخيص مؤسسة القرآن (Quran Foundation)"), 17, Ui.GREEN));
+            TextView licT = Ui.text(this, L.s("يعرض هذا التطبيق صفحات المصحف والتفاسير بموافقة كتابية من مؤسسة القرآن (Quran Foundation، موقع Quran.com) بتاريخ ٢٤ نوفمبر ٢٠٢٦، لاستخدام محتواها عبر خدمة المزامنة (Content Sync) في تطبيق مجاني غير ربحي، على أن يُحمَّل المحتوى وقت التشغيل ويُحدَّث مرة كل ٧ أيام على الأقل عند توفر الإنترنت، وأن يُنسب الفضل للمؤسسة. حقوق المحتوى محفوظة لأصحابها وللمؤسسة، ولا يتبنى التطبيق اسمها ولا يمثّلها رسمياً.\n\nالمصدر: quran.com و api-docs.quran.foundation"), 15, Ui.INK);
+            licT.setPadding(0, Ui.dp(this, 6), 0, 0);
+            lic.addView(licT);
+            Button licB = Ui.button(this, "Quran.com", Ui.GREEN_LIGHT, Ui.GREEN);
+            licB.setOnClickListener(new View.OnClickListener() { public void onClick(View x) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://quran.com"))); } catch (Exception ignored) { }
+            } });
+            lic.addView(licB);
+            body.addView(lic);
             LinearLayout dev = Ui.card(this);
             dev.addView(Ui.bold(this, L.s("المطوّر"), 17, Ui.GREEN));
             TextView name = Ui.text(this, en ? "Hassan Labib" : "حسن لبيب (Hassan Labib)", 17, Ui.INK);

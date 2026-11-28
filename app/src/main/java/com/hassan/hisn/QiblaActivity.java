@@ -101,7 +101,7 @@ public class QiblaActivity extends Activity implements SensorEventListener {
         protected void onDraw(Canvas c) {
             float cx = getWidth() / 2f, cy = getHeight() / 2f, r = Math.min(cx, cy) - 8;
             p.setStyle(Paint.Style.FILL);
-            p.setColor(Color.WHITE);
+            p.setColor(Ui.CARD);
             c.drawCircle(cx, cy, r, p);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(6);

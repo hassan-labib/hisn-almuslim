@@ -77,7 +77,7 @@ public class HadithActivity extends Activity {
         final EditText q = new EditText(this);
         q.setHint(L.s("ابحث في الكتب المحمّلة..."));
         q.setInputType(InputType.TYPE_CLASS_TEXT);
-        q.setTextSize(17);
+        q.setTextSize(17); q.setTextColor(Ui.INK); q.setHintTextColor(Ui.MUTED);
         q.setSingleLine(true);
         body.addView(q);
         Button go = Ui.button(this, L.s("بحث"), Ui.GREEN, Color.WHITE);

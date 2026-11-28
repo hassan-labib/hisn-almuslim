@@ -29,6 +29,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Scheduler.channels(this);
+        Ui.theme(this);
         getWindow().setStatusBarColor(Ui.GREEN);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -38,17 +39,68 @@ public class MainActivity extends Activity {
         content = new FrameLayout(this);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1f));
         root.addView(navBar(), new LinearLayout.LayoutParams(-1, -2));
-        setContentView(root);
+        final FrameLayout wrap = new FrameLayout(this);
+        wrap.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(wrap);
+        if (b == null && !getIntent().hasExtra("tab")) showSplash(wrap);
         askPermissions();
         Scheduler.scheduleAll(this, false);
         LockController.resumeIfActive(this);
         showTab(getIntent().getIntExtra("tab", 0));
     }
 
+    void showSplash(final FrameLayout wrap) {
+        final LinearLayout sp = new LinearLayout(this);
+        sp.setOrientation(LinearLayout.VERTICAL);
+        sp.setGravity(Gravity.CENTER);
+        sp.setBackgroundColor(Color.parseColor("#084C37"));
+        sp.setClickable(true);
+        android.graphics.Typeface tf;
+        try { tf = android.graphics.Typeface.createFromAsset(getAssets(), "fonts/aref_ruqaa_bold.ttf"); }
+        catch (Throwable t) { tf = android.graphics.Typeface.DEFAULT_BOLD; }
+        TextView star = new TextView(this);
+        star.setText("\u06DE");
+        star.setTextSize(44);
+        star.setTextColor(Color.parseColor("#D9A93E"));
+        star.setGravity(Gravity.CENTER);
+        sp.addView(star);
+        TextView ar = new TextView(this);
+        ar.setText("\u062D\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645");
+        ar.setTypeface(tf);
+        ar.setTextSize(64);
+        ar.setTextColor(Color.parseColor("#FBF7EC"));
+        ar.setGravity(Gravity.CENTER);
+        ar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        ar.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
+        sp.addView(ar);
+        View line = new View(this);
+        line.setBackgroundColor(Color.parseColor("#D9A93E"));
+        sp.addView(line, new LinearLayout.LayoutParams(Ui.dp(this, 120), Ui.dp(this, 2)));
+        TextView en = new TextView(this);
+        en.setText("Hisn al-Muslim");
+        en.setTypeface(tf);
+        en.setTextSize(30);
+        en.setTextColor(Color.parseColor("#D9A93E"));
+        en.setGravity(Gravity.CENTER);
+        en.setPadding(0, Ui.dp(this, 14), 0, 0);
+        sp.addView(en);
+        wrap.addView(sp, new FrameLayout.LayoutParams(-1, -1));
+        final Runnable close = new Runnable() {
+            boolean done;
+            public void run() {
+                if (done) return;
+                done = true;
+                sp.animate().alpha(0f).setDuration(450).withEndAction(new Runnable() { public void run() { wrap.removeView(sp); } }).start();
+            }
+        };
+        sp.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { close.run(); } });
+        h.postDelayed(close, 2300);
+    }
+
     LinearLayout navBar() {
         LinearLayout nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setBackgroundColor(Color.WHITE);
+        nav.setBackgroundColor(Ui.CARD);
         nav.setElevation(Ui.dp(this, 8));
         for (int i = 0; i < 5; i++) {
             final int idx = i;
@@ -72,6 +124,7 @@ public class MainActivity extends Activity {
 
     void showTab(int i) {
         tab = i;
+        content.setBackground(Visuals.pattern(this, new int[]{0, 1, 4, 2, 3}[i]));
         content.removeAllViews();
         stopTicker();
         for (int k = 0; k < 5; k++) {

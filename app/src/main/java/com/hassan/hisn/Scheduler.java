@@ -46,6 +46,13 @@ public class Scheduler {
         return c.getTimeInMillis();
     }
 
+    static long nextWeekly(int dow, int h) {
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.HOUR_OF_DAY, h); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0);
+        while (c.get(Calendar.DAY_OF_WEEK) != dow || c.getTimeInMillis() <= System.currentTimeMillis() + 1000) c.add(Calendar.DAY_OF_YEAR, 1);
+        return c.getTimeInMillis();
+    }
+
     /** Next on-screen dhikr time: on the clock grid of ov_min minutes, inside the active hours [ov_from, ov_to). */
     static long nextOverlay(SharedPreferences p) {
         int step = Math.max(15, p.getInt("ov_min", 60));
@@ -86,6 +93,18 @@ public class Scheduler {
                 if (t > 0) set(c, t, i + 1, CH_PRAYER);
             }
         }
+        AlarmManager amp = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        for (int i = 0; i < 5; i++) {
+            if (!p.getBoolean("pre_on", true) || !p.getBoolean("pre_" + i, true)) { amp.cancel(pi(c, 41 + i, "pre", PendingIntent.FLAG_UPDATE_CURRENT)); continue; }
+            long t = nextPrayer(c, i) - Math.max(1, p.getInt("pre_min_" + i, p.getInt("pre_min", 5))) * 60000L;
+            if (t > System.currentTimeMillis() + 1000) set(c, t, 41 + i, "pre");
+        }
+        if (p.getBoolean("qiyam_on", true)) set(c, nextDaily(p.getInt("qiyam_h", 22), 0), 14, "qiyam");
+        else amp.cancel(pi(c, 14, "qiyam", PendingIntent.FLAG_UPDATE_CURRENT));
+        if (p.getBoolean("kahf_on", true)) set(c, nextWeekly(Calendar.FRIDAY, p.getInt("kahf_h", 10)), 16, "kahf");
+        else amp.cancel(pi(c, 16, "kahf", PendingIntent.FLAG_UPDATE_CURRENT));
+        if (p.getBoolean("wird_on", true)) set(c, nextDaily(p.getInt("wird_h", 20), 0), 17, "wird");
+        else amp.cancel(pi(c, 17, "wird", PendingIntent.FLAG_UPDATE_CURRENT));
         if (p.getBoolean("morning_on", true)) set(c, nextDaily(p.getInt("morning_h", 6), p.getInt("morning_m", 0)), 11, "morning");
         if (p.getBoolean("evening_on", true)) set(c, nextDaily(p.getInt("evening_h", 17), p.getInt("evening_m", 30)), 12, "evening");
         if (p.getBoolean("sleep_on", true)) set(c, nextDaily(p.getInt("sleep_h", 22), p.getInt("sleep_m", 30)), 13, "sleep");
